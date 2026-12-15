@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpServiceService } from '../http-service.service';
 import { ServiceLocatorService } from '../service-locator.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-navbar',
@@ -11,12 +12,21 @@ export class NavbarComponent {
 
   endpoint = "http://localhost:8080/Auth/";
 
+  currentLocale: string = 'en';
+
   form: any = {
     data: {}
   }
 
-  constructor(private httpService: HttpServiceService, private router: Router, private servicelocator: ServiceLocatorService) {
+  constructor(private translate: TranslateService, private httpService: HttpServiceService, private router: Router, private servicelocator: ServiceLocatorService) {
+    const locale = localStorage.getItem("locale") || 'en';
+    translate.setDefaultLang(locale);
+    translate.use(locale);
+  }
 
+  changeLocale(locale: string) {
+    localStorage.setItem("locale", locale);
+    this.translate.use(locale);
   }
 
   isLogin() {
