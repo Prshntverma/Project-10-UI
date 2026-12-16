@@ -13,12 +13,28 @@
     "DateOfBirth": "Date of Birth",
     "Gender": "Gender",
     "Mobile": "Mobile",
+
+"Menu": {
+    "User": "User Management",
+    "Role": "Role Management",
+    "College": "College Management",
+    "Marksheet": "Marksheet Management",
+    "Student": "Student Management",
+    "Course": "Course Management",
+    "Subject": "Subject Management",
+    "Faculty": "Faculty Management",
+    "Timetable": "Timetable Management",
+    "Administration": "Administration",
+    "CollegeManagement": "College Management",
+    "MyAccount": "My Account"
+},
+
     "Buttons": {
         "SignUp": "Sign Up",
         "Reset": "Reset"
     },
     "GenderOptions": {
-        "Select": "------------Select------------",
+        "Select": "----Select----",
         "Male": "Male",
         "Female": "Female"
     },
@@ -79,7 +95,7 @@
             "AlternateMobile": "Enter Alternate Mobile No."
         },
         "SelectOptions": {
-            "Select": "------------Select------------",
+            "Select": "--------Select---------",
             "Male": "Male",
             "Female": "Female",
             "Active": "Active",
@@ -90,4 +106,6 @@
             "List": "List"
         }
     }
+
+
 }

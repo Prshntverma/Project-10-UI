@@ -1,277 +1,192 @@
 
-<nav class="navbar navbar-expand-lg shadow px-3 py-3"
-    style="background: linear-gradient(90deg, #3d5b79, #723cac);">
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm"
+    style="background: #172b4d; padding: 12px 22px;">
 
     <div class="container-fluid">
 
-        <!-- Guest Navbar -->
-        <div *ngIf="!isLogin()"
-            class="d-flex justify-content-between align-items-center flex-wrap w-100">
+        <!-- Logo -->
+        <!-- <a class="navbar-brand me-4" [routerLink]="['/dashboard']">
+            <img src="../../assets/img/customLogo.jpg" width="155" height="42">
+        </a> -->
 
-            <h4 class="text-white fw-semibold mb-0">
-                {{ 'Greetings.Welcome' | translate }}
-            </h4>
+        <!-- Mobile Toggle -->
+        <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-            <div class="d-flex align-items-center gap-2">
+        <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <a [routerLink]="['/dashboard']"
-                    class="btn btn-outline-light border-0">
-                    {{ 'Links.Dashboard' | translate }}
-                </a>
+            <!-- Left Navigation -->
+            <ul class="navbar-nav me-auto align-items-lg-center gap-lg-1">
 
-                <a [routerLink]="['/login']"
-                    class="btn btn-outline-light border-0">
-                    {{ 'Links.Login' | translate }}
-                </a>
+                <li class="nav-item">
+                    <a class="nav-link px-3" [routerLink]="['/dashboard']">
+                        {{ 'Links.Dashboard' | translate }}
+                    </a>
+                </li>
 
-                <!-- Language Dropdown -->
+                <li class="nav-item" *ngIf="!isLogin()">
+                    <a class="nav-link px-3" [routerLink]="['/login']">
+                        {{ 'Links.Login' | translate }}
+                    </a>
+                </li>
+
+                <li class="nav-item" *ngIf="isLogin()">
+                    <a class="nav-link px-3" (click)="logout()">
+                        {{ 'Links.Logout' | translate }}
+                    </a>
+                </li>
+
+                <!-- Admin Dropdown -->
+                <ng-container *ngIf="isLogin()">
+
+                    <li class="nav-item dropdown" *ngIf="form.data.role == 'Admin'">
+                        <a class="nav-link dropdown-toggle px-3" href="#"
+                            role="button" data-bs-toggle="dropdown">
+                            {{ 'Menu.Administration' | translate }}
+                        </a>
+
+                        <ul class="dropdown-menu shadow border-0">
+                            <li><a class="dropdown-item" [routerLink]="['/user']">{{ 'Links.AddUser' | translate }}</a></li>
+                            <li><a class="dropdown-item" [routerLink]="['/userlist']">{{ 'Links.UserList' | translate }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" [routerLink]="['/role']">{{ 'Links.AddRole' | translate }}</a></li>
+                            <li><a class="dropdown-item" [routerLink]="['/rolelist']">{{ 'Links.RoleList' | translate }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" [routerLink]="['/college']">{{ 'Links.AddCollege' | translate }}</a></li>
+                            <li><a class="dropdown-item" [routerLink]="['/collegelist']">{{ 'Links.CollegeList' | translate }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" [routerLink]="['/marksheet']">{{ 'Links.AddMarksheet' | translate }}</a></li>
+                            <li><a class="dropdown-item" [routerLink]="['/marksheetlist']">{{ 'Links.MarksheetList' | translate }}</a></li>
+                        </ul>
+
+                    </li>
+
+                    <!-- College Dropdown -->
+                    <li class="nav-item dropdown"
+                        *ngIf="form.data.role == 'College' || form.data.role == 'Admin'">
+
+                        <a class="nav-link dropdown-toggle px-3" href="#"
+                            role="button" data-bs-toggle="dropdown">
+                            {{ 'Menu.CollegeManagement' | translate }}
+                        </a>
+
+                        <ul class="dropdown-menu shadow border-0">
+                            <li><a class="dropdown-item" [routerLink]="['/student']">{{ 'Links.AddStudent' | translate }}</a></li>
+                            <li><a class="dropdown-item" [routerLink]="['/studentlist']">{{ 'Links.StudentList' | translate }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" [routerLink]="['/course']">{{ 'Links.AddCourse' | translate }}</a></li>
+                            <li><a class="dropdown-item" [routerLink]="['/courselist']">{{ 'Links.CourseList' | translate }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" [routerLink]="['/subject']">{{ 'Links.AddSubject' | translate }}</a></li>
+                            <li><a class="dropdown-item" [routerLink]="['/subjectlist']">{{ 'Links.SubjectList' | translate }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" [routerLink]="['/faculty']">{{ 'Links.AddFaculty' | translate }}</a></li>
+                            <li><a class="dropdown-item" [routerLink]="['/facultylist']">{{ 'Links.FacultyList' | translate }}</a></li>
+                        </ul>
+
+                    </li>
+
+                    <!-- Timetable Dropdown -->
+                    <li class="nav-item dropdown"
+                        *ngIf="form.data.role == 'Faculty' || form.data.role == 'College' || form.data.role == 'Admin'">
+
+                        <a class="nav-link dropdown-toggle px-3" href="#"
+                            role="button" data-bs-toggle="dropdown">
+                            {{ 'Menu.Timetable' | translate }}
+                        </a>
+
+                        <ul class="dropdown-menu shadow border-0">
+                            <li><a class="dropdown-item" [routerLink]="['/timetable']">{{ 'Links.AddTimetable' | translate }}</a></li>
+                            <li><a class="dropdown-item" [routerLink]="['/timetablelist']">{{ 'Links.TimetableList' | translate }}</a></li>
+                        </ul>
+
+                    </li>
+
+                    <!-- Profile Dropdown -->
+                    <li class="nav-item dropdown">
+
+                        <a class="nav-link dropdown-toggle px-3" href="#"
+                            role="button" data-bs-toggle="dropdown">
+                            {{ 'Menu.MyAccount' | translate }}
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><a class="dropdown-item" (click)="forward()">{{ 'Links.MyProfile' | translate }}</a></li>
+                            <li><a class="dropdown-item" [routerLink]="['/changepassword']">{{ 'Links.ChangePassword' | translate }}</a></li>
+                        </ul>
+
+                    </li>
+
+                </ng-container>
+
+            </ul>
+
+            <!-- Right Side -->
+            <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
+
+                <h6 class="text-white mb-0" *ngIf="isLogin()">
+                    {{ 'Greetings.HiUser' | translate:{name: form.data.fname, role: form.data.role} }}
+                </h6>
+
+                <h6 class="text-white mb-0" *ngIf="!isLogin()">
+                    {{ 'Greetings.HiGuest' | translate }}
+                </h6>
+
                 <select #locale class="form-select form-select-sm"
-                    style="width: 120px;"
+                    style="width: 115px;"
                     (change)="changeLocale(locale.value)">
-                    <option value="en">English</option>
-                    <option value="hi">Hindi</option>
+                    <option value="0">{{ 'LocaleSelect.Select' | translate }}</option>
+                    <option value="en">{{ 'LocaleSelect.English' | translate }}</option>
+                    <option value="hi">{{ 'LocaleSelect.Hindi' | translate }}</option>
                 </select>
 
             </div>
-        </div>
 
-        <!-- Login Navbar -->
-        <div *ngIf="isLogin()"
-            class="d-flex align-items-center justify-content-between flex-wrap w-100 gap-2">
-
-            <h5 class="text-white fw-semibold mb-0">
-                <i class="bi bi-person-circle"></i>
-                {{ 'Greetings.HiUser' | translate:
-                {name: form.data.fname, role: form.data.role} }}
-            </h5>
-
-            <div class="d-flex align-items-center flex-wrap gap-2">
-
-                <!-- Profile -->
-                <a (click)="forward()" class="btn btn-outline-light border-0">
-                    {{ 'Links.MyProfile' | translate }}
-                </a>
-
-                <!-- Change Password -->
-                <a [routerLink]="['/changepassword']"
-                    class="btn btn-outline-light border-0">
-                    {{ 'Links.ChangePassword' | translate }}
-                </a>
-
-                <!-- User -->
-                <div class="dropdown" *ngIf="form.data.role == 'Admin'">
-                    <button class="btn btn-outline-light border-0 dropdown-toggle"
-                        type="button" data-bs-toggle="dropdown">
-                        {{ 'Menu.User' | translate }}
-                    </button>
-
-                    <ul class="dropdown-menu shadow">
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/user']">
-                                {{ 'Links.AddUser' | translate }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/userlist']">
-                                {{ 'Links.UserList' | translate }}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Role -->
-                <div class="dropdown" *ngIf="form.data.role == 'Admin'">
-                    <button class="btn btn-outline-light border-0 dropdown-toggle"
-                        type="button" data-bs-toggle="dropdown">
-                        {{ 'Menu.Role' | translate }}
-                    </button>
-
-                    <ul class="dropdown-menu shadow">
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/role']">
-                                {{ 'Links.AddRole' | translate }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/rolelist']">
-                                {{ 'Links.RoleList' | translate }}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- College -->
-                <div class="dropdown" *ngIf="form.data.role == 'Admin'">
-                    <button class="btn btn-outline-light border-0 dropdown-toggle"
-                        type="button" data-bs-toggle="dropdown">
-                        {{ 'Menu.College' | translate }}
-                    </button>
-
-                    <ul class="dropdown-menu shadow">
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/college']">
-                                {{ 'Links.AddCollege' | translate }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/collegelist']">
-                                {{ 'Links.CollegeList' | translate }}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Student -->
-                <div class="dropdown"
-                    *ngIf="form.data.role == 'College' || form.data.role == 'Admin'">
-                    <button class="btn btn-outline-light border-0 dropdown-toggle"
-                        type="button" data-bs-toggle="dropdown">
-                        {{ 'Menu.Student' | translate }}
-                    </button>
-
-                    <ul class="dropdown-menu shadow">
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/student']">
-                                {{ 'Links.AddStudent' | translate }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/studentlist']">
-                                {{ 'Links.StudentList' | translate }}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Marksheet -->
-                <div class="dropdown" *ngIf="form.data.role == 'Admin'">
-                    <button class="btn btn-outline-light border-0 dropdown-toggle"
-                        type="button" data-bs-toggle="dropdown">
-                        {{ 'Menu.Marksheet' | translate }}
-                    </button>
-
-                    <ul class="dropdown-menu shadow">
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/marksheet']">
-                                {{ 'Links.AddMarksheet' | translate }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/marksheetlist']">
-                                {{ 'Links.MarksheetList' | translate }}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Course -->
-                <div class="dropdown"
-                    *ngIf="form.data.role == 'College' || form.data.role == 'Admin'">
-                    <button class="btn btn-outline-light border-0 dropdown-toggle"
-                        type="button" data-bs-toggle="dropdown">
-                        {{ 'Menu.Course' | translate }}
-                    </button>
-
-                    <ul class="dropdown-menu shadow">
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/course']">
-                                {{ 'Links.AddCourse' | translate }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/courselist']">
-                                {{ 'Links.CourseList' | translate }}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Subject -->
-                <div class="dropdown"
-                    *ngIf="form.data.role == 'College' || form.data.role == 'Admin'">
-                    <button class="btn btn-outline-light border-0 dropdown-toggle"
-                        type="button" data-bs-toggle="dropdown">
-                        {{ 'Menu.Subject' | translate }}
-                    </button>
-
-                    <ul class="dropdown-menu shadow">
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/subject']">
-                                {{ 'Links.AddSubject' | translate }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/subjectlist']">
-                                {{ 'Links.SubjectList' | translate }}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Faculty -->
-                <div class="dropdown"
-                    *ngIf="form.data.role == 'College' || form.data.role == 'Admin'">
-                    <button class="btn btn-outline-light border-0 dropdown-toggle"
-                        type="button" data-bs-toggle="dropdown">
-                        {{ 'Menu.Faculty' | translate }}
-                    </button>
-
-                    <ul class="dropdown-menu shadow">
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/faculty']">
-                                {{ 'Links.AddFaculty' | translate }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/facultylist']">
-                                {{ 'Links.FacultyList' | translate }}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Timetable -->
-                <div class="dropdown"
-                    *ngIf="form.data.role == 'Faculty' ||
-                    form.data.role == 'College' ||
-                    form.data.role == 'Admin'">
-
-                    <button class="btn btn-outline-light border-0 dropdown-toggle"
-                        type="button" data-bs-toggle="dropdown">
-                        {{ 'Menu.Timetable' | translate }}
-                    </button>
-
-                    <ul class="dropdown-menu shadow">
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/timetable']">
-                                {{ 'Links.AddTimetable' | translate }}
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" [routerLink]="['/timetablelist']">
-                                {{ 'Links.TimetableList' | translate }}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Language -->
-                <select #loginLocale class="form-select form-select-sm"
-                    style="width: 120px;"
-                    (change)="changeLocale(loginLocale.value)">
-                    <option value="en">English</option>
-                    <option value="hi">Hindi</option>
-                </select>
-
-                <!-- Logout -->
-                <a (click)="logout()" class="btn btn-light text-danger fw-bold">
-                    <i class="bi bi-box-arrow-right"></i>
-                    {{ 'Links.Logout' | translate }}
-                </a>
-
-            </div>
         </div>
     </div>
 </nav>
 
-<hr class="mt-0 border-primary border-2 opacity-75">
+<style>
+    .navbar .nav-link {
+        color: #e2e8f0;
+        font-size: 14px;
+        font-weight: 500;
+        transition: 0.2s ease;
+        cursor: pointer;
+    }
+
+    .navbar .nav-link:hover,
+    .navbar .nav-link:focus {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.10);
+        border-radius: 5px;
+    }
+
+    .navbar .dropdown-menu {
+        min-width: 210px;
+        padding: 8px 0;
+        border-radius: 7px;
+        margin-top: 8px;
+    }
+
+    .navbar .dropdown-item {
+        font-size: 14px;
+        padding: 9px 16px;
+        color: #334155;
+    }
+
+    .navbar .dropdown-item:hover {
+        background: #edf2f7;
+        color: #172b4d;
+    }
+
+    .navbar .dropdown-divider {
+        margin: 5px 0;
+    }
+
+    .navbar-brand img {
+        object-fit: contain;
+    }
+</style>

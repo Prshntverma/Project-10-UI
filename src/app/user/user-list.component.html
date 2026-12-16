@@ -1,83 +1,360 @@
+
 <app-navbar></app-navbar>
 
-<div align="center">
-    <h1 align="center" style="margin-bottom: 5px; color: navy;">User List</h1>
+<div class="container-fluid py-4 px-3">
 
-    <div style="height: 20px; margin-bottom: 10px; text-align: center;">
-        <h3 style="margin: 0; color: green;" *ngIf="!form.error && form.message">{{ form.message }}</h3>
-        <h3 style="margin: 0; color: red;" *ngIf="form.error && form.message">{{ form.message }}</h3>
+    <!-- Main Card -->
+    <div class="card shadow border-0">
+
+        <!-- Heading -->
+        <div class="card-header text-white text-center py-3"
+            style="background: linear-gradient(90deg, #3d5b79, #723cac);">
+
+            <h3 class="mb-0">User List</h3>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <!-- Success Message -->
+            <div class="alert alert-success text-center py-2"
+                *ngIf="!form.error && form.message">
+                {{ form.message }}
+            </div>
+
+            <!-- Error Message -->
+            <div class="alert alert-danger text-center py-2"
+                *ngIf="form.error && form.message">
+                {{ form.message }}
+            </div>
+
+            <div *ngIf="form.list.length > 0">
+
+                <!-- Search Section -->
+                <div class="card border-0 shadow-sm mb-4 search-card">
+
+                    <div class="card-body p-3">
+
+                        <div class="row align-items-end g-3">
+
+                            <!-- First Name -->
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">
+                                    First Name
+                                </label>
+
+                                <input type="text"
+                                    name="firstName"
+                                    class="form-control"
+                                    [(ngModel)]="form.searchParams.firstName"
+                                    placeholder="Enter First Name">
+                            </div>
+
+                            <!-- Login Id -->
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">
+                                    Login Id
+                                </label>
+
+                                <input type="text"
+                                    name="loginId"
+                                    class="form-control"
+                                    [(ngModel)]="form.searchParams.loginId"
+                                    placeholder="Enter Email ID">
+                            </div>
+
+                            <!-- Role -->
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">
+                                    Role
+                                </label>
+
+                                <select name="roleId"
+                                    class="form-select"
+                                    [(ngModel)]="form.searchParams.roleId">
+
+                                    <option value="undefined">
+                                        ------------Select------------
+                                    </option>
+
+                                    <option *ngFor="let obj of form.preload.roleList"
+                                        [value]="obj.key">
+                                        {{ obj.value }}
+                                    </option>
+
+                                </select>
+                            </div>
+
+                            <!-- Search Buttons -->
+                            <div class="col-md-3 d-flex gap-2">
+
+                                <button type="button"
+                                    class="btn text-white flex-fill"
+                                    style="background: linear-gradient(90deg, #3d5b79, #723cac);"
+                                    (click)="search()">
+                                    <i class="fa fa-search me-1"></i>
+                                    Search
+                                </button>
+
+                                <button type="button"
+                                    class="btn btn-outline-secondary flex-fill"
+                                    (click)="reset()">
+                                    <i class="fa fa-refresh me-1"></i>
+                                    Reset
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- User Table -->
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover text-center align-middle mb-0">
+
+                        <thead class="text-white"
+                            style="background: linear-gradient(90deg, #3d5b79, #723cac);">
+
+                            <tr>
+                                <th>
+                                    <input type="checkbox"
+                                        class="form-check-input"
+                                        [(ngModel)]="isMasterSel"
+                                        (change)="checkUncheckAll($event)" />
+                                </th>
+
+                                <th>S.No</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Login Id</th>
+                                <th>Date of Birth</th>
+                                <th>Gender</th>
+                                <th>Role</th>
+                                <th>Mobile</th>
+                                <th>Status</th>
+                                <th>Edit</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr *ngFor="let m of form.list; let i = index">
+
+                                <td>
+                                    <input type="checkbox"
+                                        class="form-check-input"
+                                        #checkboxes
+                                        (change)="checklistUpdate()"
+                                        [id]="m.id"
+                                        [value]="isMasterSel">
+                                </td>
+
+                                <td>{{ (form.pageNo * 5) + i + 1 }}</td>
+
+                                <td>{{ m.firstName }}</td>
+
+                                <td>{{ m.lastName }}</td>
+
+                                <td>{{ m.loginId }}</td>
+
+                                <td>{{ m.dob | date : 'dd-MM-yyyy' }}</td>
+
+                                <td>{{ m.gender }}</td>
+
+                                <td>{{ m.roleName }}</td>
+
+                                <td>{{ m.phone }}</td>
+
+                                <td>
+                                    <span class="badge"
+                                        [ngClass]="m.status == 'Active' ? 'bg-success' : 'bg-danger'">
+                                        {{ m.status }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        (click)="forward('/user/' + m.id)">
+                                        <i class="fa fa-edit"></i>
+                                        Edit
+                                    </button>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- Pagination and Action Buttons -->
+                <div class="row align-items-center mt-4 g-2">
+
+                    <div class="col-md-3">
+                        <button type="button"
+                            class="btn btn-outline-secondary px-4"
+                            (click)="previous()"
+                            [disabled]="form.pageNo == 0">
+                            <i class="fa fa-angle-left me-1"></i>
+                            Previous
+                        </button>
+                    </div>
+
+                    <div class="col-md-3 text-md-center">
+                        <button type="button"
+                            class="btn text-white px-4"
+                            style="background: linear-gradient(90deg, #3d5b79, #723cac);"
+                            (click)="forward('/user')">
+                            <i class="fa fa-plus me-1"></i>
+                            New User
+                        </button>
+                    </div>
+
+                    <div class="col-md-3 text-md-center">
+                        <button type="button"
+                            class="btn btn-danger px-4"
+                            (click)="deleteMany()">
+                            <i class="fa fa-trash me-1"></i>
+                            Delete
+                        </button>
+                    </div>
+
+                    <div class="col-md-3 text-md-end">
+                        <button type="button"
+                            class="btn text-white px-4"
+                            style="background: linear-gradient(90deg, #3d5b79, #723cac);"
+                            (click)="next()"
+                            [disabled]="form.nextListSize == 0">
+                            Next
+                            <i class="fa fa-angle-right ms-1"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Empty List -->
+            <div *ngIf="form.list.length == 0"
+                class="text-center py-4">
+
+                <h5 class="text-muted mb-3">
+                    No Records Found
+                </h5>
+
+                <button type="button"
+                    class="btn text-white px-4"
+                    style="background: linear-gradient(90deg, #3d5b79, #723cac);"
+                    (click)="reset()">
+                    <i class="fa fa-arrow-left me-1"></i>
+                    Back
+                </button>
+
+            </div>
+
+        </div>
     </div>
 
-    <div *ngIf="form.list.length > 0">
-        <table style="width: 100%">
-            <tr>
-                <td align="center">
-                    <label><b>First Name: </b></label>
-                    <input type="text" name="firstName" [(ngModel)]="form.searchParams.firstName" placeholder="Enter First Name">&nbsp;
-
-                    <label><b>Login Id: </b></label>
-                    <input type="text" name="loginId" [(ngModel)]="form.searchParams.loginId" placeholder="Enter Email ID">&nbsp;
-
-                    <label><b>Role: </b></label>
-                    <select name="roleId" [(ngModel)]="form.searchParams.roleId" style="width: 165px;">
-                        <option value="undefined">------------Select------------</option>
-                        <option *ngFor="let obj of form.preload.roleList" [value]="obj.key">{{obj.value}}</option>
-                    </select>&nbsp;
-
-                    <button (click)="search()">search</button>&nbsp;
-                    <button (click)="reset()">reset</button>
-                </td>
-            </tr>
-        </table>
-
-        <br>
-
-        <table border="1" style="width: 100%; border: groove;">
-            <tr style="background-color: #e1e6f1e3;">
-                <th><input type="checkbox" [(ngModel)]="isMasterSel" (change)="checkUncheckAll($event)" /></th>
-                <th>S.No</th>
-                <th>First Name</th>
-                <th>Last Name</th>
-                <th>Login Id</th>
-                <th>Date of Birth</th>
-                <th>Gender</th>
-                <th>Role</th>
-                <th>Mobile</th>
-                <th>Status</th>
-                <th>Edit</th>
-            </tr>
-
-            <tr align="center" *ngFor="let m of form.list; let i = index">
-                <td><input type="checkbox" #checkboxes (change)="checklistUpdate()" [id]="m.id" [value]="isMasterSel">
-                </td>
-                <td>{{(form.pageNo*5)+i+ 1}}</td>
-                <td>{{m.firstName}}</td>
-                <td>{{m.lastName}}</td>
-                <td>{{m.loginId}}</td>
-                <td>{{m.dob | date : 'dd-MM-yyyy'}}</td>
-                <td>{{m.gender}}</td>
-                <td>{{m.roleName}}</td>
-                <td>{{m.phone}}</td>
-                <td>{{m.status}}</td>
-                <td><a (click)="forward( '/user/' +  m.id)" style="cursor: pointer;">Edit</a></td>
-            </tr>
-        </table>
-
-        <br>
-
-        <table style="width: 100%">
-            <tr>
-                <td style="width: 25%"><button (click)="previous()" [disabled]="form.pageNo == 0">previous</button></td>
-                <td align="center" style="width: 25%"><button (click)="forward('/user')">new</button></td>
-                <td align="center" style="width: 25%"><button (click)="deleteMany()">delete</button></td>
-                <td style="width: 25%" align="right"><button (click)="next()" [disabled]="form.nextListSize == 0">next</button></td>
-            </tr>
-        </table>
-    </div>
-
-    <br>
-
-    <div *ngIf="form.list.length == 0"><button (click)="reset()">Back</button></div>
 </div>
 
 <app-footer></app-footer>
+
+<style>
+
+    .card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .search-card {
+        border-radius: 8px;
+        background-color: #f8fafc;
+    }
+
+    .form-control,
+    .form-select {
+        padding: 9px 12px;
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+        font-size: 14px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #723cac;
+        box-shadow: 0 0 0 0.2rem rgba(114, 60, 172, 0.15);
+    }
+
+    .form-label {
+        color: #334155;
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+
+    .table {
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .table thead th {
+        padding: 12px 10px;
+        font-weight: 600;
+        vertical-align: middle;
+    }
+
+    .table tbody td {
+        padding: 10px;
+        color: #334155;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f3effa;
+    }
+
+    .form-check-input {
+        cursor: pointer;
+    }
+
+    .form-check-input:checked {
+        background-color: #723cac;
+        border-color: #723cac;
+    }
+
+    .btn {
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .btn:hover {
+        opacity: 0.9;
+    }
+
+    .badge {
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+
+    @media (max-width: 767px) {
+
+        .card-body {
+            padding: 15px !important;
+        }
+
+        .search-card .btn {
+            font-size: 12px;
+        }
+
+        .table {
+            font-size: 12px;
+        }
+
+    }
+
+</style>
